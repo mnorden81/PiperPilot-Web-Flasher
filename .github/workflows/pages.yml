@@ -1,0 +1,44 @@
+name: Web-Flasher veroeffentlichen
+
+# Holt die neuesten freigegebenen Firmware-Versionen (GitHub-Releases der
+# Modul-Repos) und veroeffentlicht die Seite auf GitHub Pages.
+# Laeuft taeglich, bei jeder Aenderung in main und auf Knopfdruck
+# (Actions -> "Web-Flasher veroeffentlichen" -> Run workflow).
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Firmware holen und Seite bauen
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 tools/update.py _site
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
