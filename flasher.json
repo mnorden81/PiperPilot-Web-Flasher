@@ -1,0 +1,74 @@
+{
+  "_info": "Module des Web-Flashers. Angeboten wird immer das neueste veroeffentlichte Release (keine Vorabversion). Die Release-Workflows der Modul-Repos haengen dafuer <chip>-bootloader.bin, <chip>-partitions.bin, <chip>-boot_app0.bin und <chip>-app.bin bzw. rp2350.uf2 an.",
+  "modules": [
+    {
+      "id": "multiswitch",
+      "name": "RC-Multiswitch",
+      "cat": "schalt",
+      "repo": "mnorden81/RC-Multiswitch-ESP32-S3",
+      "desc": "8 Ausgänge, per CRSF oder Lua-Menü geschaltet. Eine Firmware für alle Boards, auch für die Basis-/TXRX-Platine von Der RC-Modellbauer.",
+      "boards": [
+        { "chip": "esp32s3", "label": "ESP32-S3" },
+        { "chip": "esp32c3", "label": "ESP32-C3" },
+        { "chip": "esp32", "label": "ESP32 (Basis/TXRX)" }
+      ]
+    },
+    {
+      "id": "multiswitch-sound",
+      "name": "RC-Multiswitch-Sound",
+      "cat": "sound",
+      "repo": "mnorden81/RC-Multiswitch-Sound-ESP32-S3",
+      "desc": "Schaltmodul und Soundmodul auf einer Platine. Motor plus 24 Sounds von SD-Karte.",
+      "boards": [ { "chip": "esp32s3", "label": "ESP32-S3" } ]
+    },
+    {
+      "id": "sound-mini",
+      "name": "Sound Mini",
+      "cat": "sound",
+      "repo": "mnorden81/ESP32-Sound-Mini-S3",
+      "desc": "Kleines Soundmodul, nur CRSF. Motor plus 4 Sounds im Flash, keine SD-Karte.",
+      "boards": [
+        { "chip": "esp32s3", "label": "ESP32-S3-Zero" },
+        { "chip": "esp32c3", "label": "ESP32-C3 Pro Mini" }
+      ]
+    },
+    {
+      "id": "sound-basis",
+      "name": "Sound-Basis",
+      "cat": "sound",
+      "repo": "mnorden81/ESP32-Sound-Basis_Ziege-One",
+      "desc": "Soundmodul für die Hardware von Der RC-Modellbauer. Motor plus 24 Sounds von SD-Karte.",
+      "hw": "Hardware Der RC-Modellbauer",
+      "boards": [ { "chip": "esp32", "label": "ESP32" } ]
+    },
+    {
+      "id": "router-s3",
+      "name": "CRSF-Router S3",
+      "cat": "bus",
+      "repo": "mnorden81/RC-CRSF-Router-ESP32-S3",
+      "desc": "Verteilt den CRSF-Bus vom Empfänger auf zwei weitere Ports.",
+      "boards": [ { "chip": "esp32s3", "label": "ESP32-S3-Zero" } ]
+    },
+    {
+      "id": "crsf-link",
+      "name": "CRSF-Link (ESP-NOW)",
+      "cat": "bus",
+      "repo": "mnorden81/ESP32_ESP-NOW_CRSF-Link",
+      "desc": "Funkbrücke für den CRSF-Bus, ohne Kabel zwischen den Modulen.",
+      "boards": [
+        { "chip": "esp32s3", "label": "ESP32-S3" },
+        { "chip": "esp32c3", "label": "ESP32-C3" },
+        { "chip": "esp32", "label": "ESP32" }
+      ]
+    },
+    {
+      "id": "router8",
+      "name": "CRSF-Router8",
+      "cat": "bus",
+      "repo": "mnorden81/RC-CRSF-Router-RP2350",
+      "desc": "Router mit 8 Ports auf dem RP2350-Zero.",
+      "uf2": true,
+      "boards": [ { "chip": "rp2350", "label": "RP2350-Zero" } ]
+    }
+  ]
+}

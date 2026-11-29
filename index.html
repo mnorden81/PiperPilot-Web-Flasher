@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PiperPilot Web-Flasher</title>
+<meta name="description" content="Firmware für die PiperPilot RC-Module direkt aus dem Browser flashen.">
+<link rel="icon" type="image/png" href="img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: Kopfband mit Logo + Anleitung in 4 Schritten, darunter Modul-Karten im Raster, Flash-Dialog als Overlay */
+:root{
+  --bg:#f3f5f6; --surface:#ffffff; --fg:#14202a; --muted:#5a6b78; --line:#d6dee3;
+  --accent:#0e7c86; --accent-fg:#ffffff; --accent-soft:#dcf0f1; --warn:#a35c00; --warn-soft:#fbecd6; --ok:#1d7a3a;
+  --band:#14202a; --band-fg:#e8eef1; --band-muted:#9fb1bd;
+  --f-display:"Chakra Petch","Segoe UI",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f1519; --surface:#172027; --fg:#e4ebef; --muted:#93a5b1; --line:#2a3943;
+  --accent:#43c1cb; --accent-fg:#06272a; --accent-soft:#163a3e; --warn:#f0a94a; --warn-soft:#3a2a12; --ok:#5fcf7f;
+  --band:#0a0f12; --band-fg:#e8eef1; --band-muted:#8597a3; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1519; --surface:#172027; --fg:#e4ebef; --muted:#93a5b1; --line:#2a3943;
+  --accent:#43c1cb; --accent-fg:#06272a; --accent-soft:#163a3e; --warn:#f0a94a; --warn-soft:#3a2a12; --ok:#5fcf7f;
+  --band:#0a0f12; --band-fg:#e8eef1; --band-muted:#8597a3; color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0}
+[hidden]{display:none!important}
+img{max-width:100%}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.55}
+.wrap{max-width:1120px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.preview-flag{background:var(--warn-soft);color:var(--warn);font-size:13px;font-weight:500}
+.preview-flag .wrap{padding-block:8px}
+header.band{background:var(--band) url("img/logo-banner.webp") center 38%/cover no-repeat;color:#fff;position:relative}
+header.band::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgb(8 18 32 / .82) 0%,rgb(8 18 32 / .55) 55%,rgb(8 18 32 / .15) 100%),linear-gradient(0deg,rgb(8 18 32 / .85) 0%,rgb(8 18 32 / 0) 45%)}
+header.band .wrap{position:relative;padding-block:40px 28px;display:grid;grid-template-columns:auto 1fr;gap:20px 24px;align-items:center}
+.logo{width:112px;height:112px;border-radius:50%;box-shadow:0 0 0 3px rgb(255 255 255 / .9),0 6px 24px rgb(0 0 0 / .45);display:block}
+.brand h1{font-family:var(--f-display);font-weight:700;font-size:clamp(28px,4.2vw,42px);line-height:1.1;margin:0;text-wrap:balance;letter-spacing:.01em;text-shadow:0 2px 12px rgb(0 0 0 / .5)}
+.brand p{margin:6px 0 0;color:#dbe6ee;max-width:62ch}
+.steps{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:56px;list-style:none;padding:0}
+.steps li{border-top:2px solid #43c1cb;padding-top:10px;color:#fff;font-size:14px;text-shadow:0 1px 6px rgb(0 0 0 / .6)}
+.steps b{color:#7fdbe2!important}
+.harbour{margin-top:36px;border-radius:12px;overflow:hidden;position:relative;aspect-ratio:16/6;max-width:100%;background:#2a1a12 url("img/logo-hafen.webp") center 60%/cover no-repeat}
+.harbour div{position:absolute;inset:auto 0 0 0;padding:18px 20px;background:linear-gradient(0deg,rgb(10 10 20 / .8),rgb(10 10 20 / 0));color:#fff}
+.harbour b{font-family:var(--f-display);font-size:20px;display:block}
+.harbour span{font-size:14px;color:#f0e2d6}
+.cat{font-family:var(--f-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.steps b{display:block;font-family:var(--f-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);font-weight:500;margin-bottom:2px}
+main .wrap{padding-block:28px 40px}
+.toolbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:18px}
+.toolbar h2{font-family:var(--f-display);font-size:22px;margin:0}
+.filters{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:999px;padding:5px 12px;font:500 13px var(--f-body);cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
+.chip:focus-visible,.btn:focus-visible,.variant:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.card-head{display:grid;grid-template-columns:56px 1fr;gap:12px;align-items:center}
+.mod-logo{width:56px;height:56px;border:1.5px dashed var(--line);border-radius:10px;display:grid;place-items:center;font-family:var(--f-mono);font-size:10px;color:var(--muted)}
+.card h3{font-family:var(--f-display);font-size:18px;font-weight:600;margin:0;line-height:1.2}
+.meta{font-family:var(--f-mono);font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.card p{margin:0;color:var(--muted);font-size:14px}
+.variants{display:flex;flex-wrap:wrap;gap:6px}
+.variant{border:1px solid var(--line);background:transparent;color:var(--fg);border-radius:6px;padding:4px 10px;font:500 12px var(--f-mono);cursor:pointer}
+.variant[aria-checked="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--fg)}
+a{color:var(--accent)}
+.unsupported{background:var(--warn-soft);color:var(--warn);padding:10px 14px;border-radius:8px;margin:0 0 16px}
+a.btn{text-decoration:none;display:inline-block}
+esp-web-install-button:not(:defined) [slot="unsupported"],esp-web-install-button:not(:defined) [slot="not-allowed"]{display:none}
+.foot{margin-top:auto;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.btn{border:0;border-radius:8px;padding:9px 16px;font:600 14px var(--f-body);cursor:pointer;background:var(--accent);color:var(--accent-fg)}
+.btn.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+.tag{font-size:11px;font-family:var(--f-mono);letter-spacing:.04em;padding:2px 8px;border-radius:4px;background:var(--warn-soft);color:var(--warn)}
+.notes{margin-top:32px;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.note{border-left:3px solid var(--line);padding:4px 0 4px 14px;font-size:14px;color:var(--muted)}
+.note h4{margin:0 0 4px;font-family:var(--f-display);font-size:15px;color:var(--fg)}
+footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+footer .wrap{padding-block:18px 28px;display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
+/* Flash-Dialog */
+.overlay{position:fixed;inset:0;background:rgb(0 0 0 / .5);display:grid;place-items:center;padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));z-index:20}
+.dialog{background:var(--surface);color:var(--fg);border-radius:14px;width:min(440px,100%);padding:22px;display:flex;flex-direction:column;gap:14px;border:1px solid var(--line)}
+.dialog h3{margin:0;font-family:var(--f-display);font-size:20px}
+.port{font-family:var(--f-mono);font-size:13px;border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.bar{height:8px;background:var(--accent-soft);border-radius:4px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s linear}
+.check{display:flex;gap:8px;align-items:flex-start;font-size:14px}
+.row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.okmsg{color:var(--ok);font-weight:600}
+@media (max-width:720px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:420px){header.band .wrap{grid-template-columns:1fr}.steps{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <img class="logo" src="img/logo-rund.png" alt="PiperPilot Logo: Flugzeug, Hubschrauber, Boot und Sender am Bergsee" width="112" height="112">
+  <div class="brand">
+    <h1>PiperPilot Web-Flasher</h1>
+    <p>Firmware für die RC-Module direkt aus dem Browser aufspielen. Ohne Arduino, ohne Treiberinstallation.</p>
+  </div>
+  <ol class="steps">
+    <li><b>Schritt 1</b>Modul per USB-C an den PC anschließen.</li>
+    <li><b>Schritt 2</b>Diese Seite in Chrome oder Edge öffnen.</li>
+    <li><b>Schritt 3</b>Modul und Board wählen, „Installieren“ klicken.</li>
+    <li><b>Schritt 4</b>Port wählen. Nicht gefunden? BOOT halten und neu einstecken.</li>
+  </ol>
+</div></header>
+
+<main><div class="wrap">
+  <div class="toolbar">
+    <h2>Module</h2>
+    <div class="filters" role="group" aria-label="Nach Art filtern">
+      <button class="chip" id="f-alle" data-f="alle" aria-pressed="true">Alle</button>
+      <button class="chip" id="f-sound" data-f="sound" aria-pressed="false">Sound</button>
+      <button class="chip" id="f-schalt" data-f="schalt" aria-pressed="false">Schalten</button>
+      <button class="chip" id="f-bus" data-f="bus" aria-pressed="false">Router &amp; Funk</button>
+    </div>
+  </div>
+  <p class="unsupported" id="unsupported" hidden>Dieser Browser kann nicht per USB flashen. Bitte Chrome oder Edge am PC verwenden.</p>
+  <div class="grid" id="grid"><p class="meta">Lade Firmware-Liste…</p></div>
+
+  <div class="notes">
+    <div class="note"><h4>Einstellungen bleiben erhalten</h4>Beim Installieren fragt der Flasher, ob das Modul gelöscht werden soll. „Nein“ behält Einstellungen und Sounds. „Ja“ setzt alles auf Werkseinstellung.</div>
+    <div class="note"><h4>Sounds hochladen</h4>Sounds gehören nicht zur Firmware. Nach dem Flashen per WLAN auf die Weboberfläche des Moduls und dort hochladen.</div>
+    <div class="note"><h4>Nur Chrome und Edge</h4>Firefox und Safari können nicht per USB auf Mikrocontroller zugreifen. Am Handy geht es nicht.</div>
+  </div>
+  <div class="harbour" role="img" aria-label="Feuerlöschboot, Motorboot, Hubschrauber und Flugzeug im Hafen bei Sonnenuntergang"><div><b>Für Schiff, Auto, Flug und Funktionsmodell</b><span>Ein CRSF-Bus, viele Module: Sound, Schalten, Telemetrie, Router.</span></div></div>
+</div></main>
+
+<footer><div class="wrap">
+  <span>PiperPilot · RC-Elektronik · <span id="gen"></span></span>
+  <span>Hardware der Basis-Module: Der RC-Modellbauer · Flash-Technik: <a href="https://esphome.github.io/esp-web-tools/">ESP Web Tools</a></span>
+</div></footer>
+
+<div class="overlay" id="ov" hidden>
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dlg-t">
+    <h3 id="dlg-t">RP2350 flashen</h3>
+    <div id="dlg-body"></div>
+  </div>
+</div>
+
+<script type="module" src="https://unpkg.com/esp-web-tools@10.2.1/dist/web/install-button.js?module"></script>
+<script>
+const CAT={sound:'Sound',schalt:'Schalten',bus:'Router & Funk'};
+let MODS=[], filter='alle'; const sel={};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+if(!('serial' in navigator)) $('unsupported').hidden=false;
+
+function boardOf(m){ const ok=m.boards.filter(b=>b.manifest||b.uf2); const want=sel[m.id];
+  return m.boards.find(b=>b.chip===want) || ok[0] || m.boards[0]; }
+function button(m,b){
+  if(!m.version) return '<span class="tag">Noch keine Version freigegeben</span>';
+  if(m.uf2) return b.uf2 ? `<button class="btn ghost" data-uf2="${m.id}">Anleitung &amp; Download</button>` : '<span class="tag">Für dieses Board nicht freigegeben</span>';
+  if(!b.manifest) return '<span class="tag">Für dieses Board nicht freigegeben</span>';
+  return `<esp-web-install-button manifest="${esc(b.manifest)}">
+      <button slot="activate" class="btn">Installieren</button>
+      <span slot="unsupported" class="tag">Nur Chrome/Edge</span>
+      <span slot="not-allowed" class="tag">Nur über https</span>
+    </esp-web-install-button>`;
+}
+function render(){
+  $('grid').innerHTML=MODS.filter(m=>filter==='alle'||m.cat===filter).map(m=>{
+    const b=boardOf(m);
+    const ver=m.version?`${esc(m.version)}${m.date?' · '+esc(m.date.split('-').reverse().join('.')):''}`:'keine Freigabe';
+    return `<article class="card">
+      <div><div class="cat">${CAT[m.cat]||''}</div>
+        <h3>${esc(m.name)}</h3><div class="meta">${ver} · <a href="https://github.com/${esc(m.repo)}">${esc(m.repo.split('/')[1])}</a></div></div>
+      <p>${esc(m.desc)}</p>
+      <div class="variants" role="radiogroup" aria-label="Board">${m.boards.map(x=>`<button class="variant" role="radio" id="v-${m.id}-${x.chip}" data-m="${m.id}" data-v="${x.chip}" aria-checked="${x.chip===b.chip}">${esc(x.label)}</button>`).join('')}</div>
+      <div class="foot">${m.hw?`<span class="tag">${esc(m.hw)}</span>`:'<span></span>'}${button(m,b)}</div>
+    </article>`}).join('') || '<p class="meta">Keine Module in dieser Auswahl.</p>';
+}
+document.addEventListener('click',e=>{
+  const f=e.target.closest('[data-f]'); if(f){filter=f.dataset.f;document.querySelectorAll('[data-f]').forEach(x=>x.setAttribute('aria-pressed',x===f));render();return}
+  const v=e.target.closest('.variant'); if(v){sel[v.dataset.m]=v.dataset.v;render();return}
+  const u=e.target.closest('[data-uf2]'); if(u){openUf2(MODS.find(m=>m.id===u.dataset.uf2));return}
+  if(e.target.id==='ov'||e.target.closest('[data-close]')) $('ov').hidden=true;
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('ov').hidden=true});
+function openUf2(m){
+  const b=boardOf(m);
+  $('dlg-t').textContent=m.name+' '+m.version;
+  $('dlg-body').innerHTML=`<p>Der RP2350 wird nicht über den Browser geflasht, sondern wie ein USB-Stick:</p>
+    <ol><li>Datei unten herunterladen.</li><li>BOOT-Taste halten und das Board einstecken. Es erscheint ein Laufwerk „RP2350“.</li><li>Die .uf2-Datei auf dieses Laufwerk ziehen. Das Board startet von selbst neu.</li></ol>
+    <div class="row"><button class="btn ghost" data-close>Schließen</button><a class="btn" href="${esc(b.uf2)}" download="${esc(m.id)}-${esc(m.version)}.uf2">.uf2 herunterladen</a></div>`;
+  $('ov').hidden=false;
+}
+fetch('firmware/modules.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{
+  MODS=d.modules; $('gen').textContent='Stand '+d.generated; render();
+}).catch(()=>{ $('grid').innerHTML='<p class="meta">Die Firmware-Liste konnte nicht geladen werden. Seite neu laden oder später erneut versuchen.</p>'; });
+</script>
+</body>
+</html>
