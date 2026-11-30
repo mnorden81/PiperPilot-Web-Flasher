@@ -1,5 +1,5 @@
 {
-  "_info": "Module des Web-Flashers. Angeboten wird immer das neueste veroeffentlichte Release (keine Vorabversion). Die Release-Workflows der Modul-Repos haengen dafuer <chip>-bootloader.bin, <chip>-partitions.bin, <chip>-boot_app0.bin und <chip>-app.bin bzw. rp2350.uf2 an.",
+  "_info": "Module des Web-Flashers. Angeboten wird immer das neueste veroeffentlichte Release (keine Vorabversion). Die Modul-Repos legen es bei einer neuen Version in main automatisch an (ausser Multiswitch-Sound). Die Release-Workflows der Modul-Repos haengen dafuer <chip>-bootloader.bin, <chip>-partitions.bin, <chip>-boot_app0.bin und <chip>-app.bin bzw. rp2350.uf2 an.",
   "modules": [
     {
       "id": "multiswitch",
