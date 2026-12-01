@@ -20,7 +20,7 @@ Der Flasher bietet je Modul **das neueste veröffentlichte Release** an. Die Rel
 
 1. Eine Firmware-Änderung mit neuer Version (oberste Zeile `## vX.YY` in der `CHANGELOG.md`) wird in `main` gemergt.
 2. Die Firmware-Action baut sie, legt das Release `vX.YY` an und hängt die Dateien an (dauert ein paar Minuten).
-3. Der Flasher holt es beim nächsten Lauf ab (stündlich). Sofort: hier unter **Actions → Web-Flasher veröffentlichen → Run workflow**.
+3. Der Flasher holt es beim nächsten Lauf ab (einmal pro Woche, montags gegen 4 Uhr). Sofort: hier unter **Actions → Web-Flasher veröffentlichen → Run workflow**.
 
 Ist die Version schon freigegeben, passiert nichts. Eine Freigabe wird nie überschrieben.
 
@@ -35,7 +35,7 @@ Ist die Version schon freigegeben, passiert nichts. Eine Freigabe wird nie über
 - `index.html`: die Seite, Flashen über [ESP Web Tools](https://github.com/esphome/esp-web-tools).
 - `flasher.json`: Liste der Module und Boards.
 - `tools/update.py`: holt die Releases über die GitHub-API und schreibt je Board ein Manifest. Die Firmware wird als Einzelteile geflasht (Bootloader, Partitionen, boot_app0, App), nicht als Komplett-Image. So bleiben Einstellungen und Sounds erhalten, solange man beim Installieren „nicht löschen“ wählt.
-- `.github/workflows/pages.yml`: baut und veröffentlicht die Seite (stündlich, bei Änderungen und auf Knopfdruck).
+- `.github/workflows/pages.yml`: baut und veröffentlicht die Seite (wöchentlich, bei Änderungen und auf Knopfdruck).
 
 Die Release-Dateien der Modul-Repos heißen `<chip>-bootloader.bin`, `<chip>-partitions.bin`, `<chip>-boot_app0.bin`, `<chip>-app.bin` (`chip` = `esp32`, `esp32c3`, `esp32s3`) bzw. `rp2350.uf2`.
 
