@@ -14,17 +14,17 @@ Firmware für die RC-Module direkt aus dem Browser aufspielen (Chrome oder Edge 
 | CRSF-Link (ESP-NOW) | [ESP32_ESP-NOW_CRSF-Link](https://github.com/mnorden81/ESP32_ESP-NOW_CRSF-Link) | ESP32-S3, ESP32-C3, ESP32 |
 | CRSF-Router8 | [RC-CRSF-Router-RP2350](https://github.com/mnorden81/RC-CRSF-Router-RP2350) | RP2350-Zero (UF2-Download) |
 
-## Nur freigegebene Versionen
+## Neue Versionen kommen automatisch
 
-Der Flasher bietet je Modul **nur das neueste veröffentlichte Release** an. Was nur in `main` liegt, erscheint hier nicht.
+Der Flasher bietet je Modul **das neueste veröffentlichte Release** an. Die Releases entstehen von selbst:
 
-**Eine Version freigeben** (z. B. nach dem Hardware-Test):
+1. Eine Firmware-Änderung mit neuer Version (oberste Zeile `## vX.YY` in der `CHANGELOG.md`) wird in `main` gemergt.
+2. Die Firmware-Action baut sie, legt das Release `vX.YY` an und hängt die Dateien an (dauert ein paar Minuten).
+3. Der Flasher holt es beim nächsten Lauf ab (stündlich). Sofort: hier unter **Actions → Web-Flasher veröffentlichen → Run workflow**.
 
-1. Im Modul-Repo rechts auf **Releases** → **Draft a new release**.
-2. Bei **Choose a tag** die Version eintippen, z. B. `v5.05`, und **Create new tag** wählen.
-3. Titel und kurze Beschreibung eintragen, **Publish release** klicken.
-4. Die Firmware-Action baut die Firmware und hängt die Dateien an das Release (dauert ein paar Minuten).
-5. Der Flasher holt sie beim nächsten Lauf ab (täglich gegen 4 Uhr). Sofort: hier unter **Actions → Web-Flasher veröffentlichen → Run workflow**.
+Ist die Version schon freigegeben, passiert nichts. Eine Freigabe wird nie überschrieben.
+
+**Ausnahme RC-Multiswitch-Sound:** Dort gibt es keine automatische Freigabe. Eine Version erscheint erst, wenn du sie von Hand freigibst: im Modul-Repo **Releases → Draft a new release**, Tag z. B. `v1.14` eintippen, **Publish release**. Die Action hängt die Dateien dann an. Von Hand freigeben geht auch bei allen anderen Modulen.
 
 ## Einmalig einrichten
 
@@ -35,7 +35,7 @@ Der Flasher bietet je Modul **nur das neueste veröffentlichte Release** an. Was
 - `index.html`: die Seite, Flashen über [ESP Web Tools](https://github.com/esphome/esp-web-tools).
 - `flasher.json`: Liste der Module und Boards.
 - `tools/update.py`: holt die Releases über die GitHub-API und schreibt je Board ein Manifest. Die Firmware wird als Einzelteile geflasht (Bootloader, Partitionen, boot_app0, App), nicht als Komplett-Image. So bleiben Einstellungen und Sounds erhalten, solange man beim Installieren „nicht löschen“ wählt.
-- `.github/workflows/pages.yml`: baut und veröffentlicht die Seite (täglich, bei Änderungen und auf Knopfdruck).
+- `.github/workflows/pages.yml`: baut und veröffentlicht die Seite (stündlich, bei Änderungen und auf Knopfdruck).
 
 Die Release-Dateien der Modul-Repos heißen `<chip>-bootloader.bin`, `<chip>-partitions.bin`, `<chip>-boot_app0.bin`, `<chip>-app.bin` (`chip` = `esp32`, `esp32c3`, `esp32s3`) bzw. `rp2350.uf2`.
 
