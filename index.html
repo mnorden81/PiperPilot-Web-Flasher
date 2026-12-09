@@ -91,6 +91,14 @@ footer .wrap{padding-block:18px 28px;display:flex;flex-wrap:wrap;gap:8px 24px;ju
 @media (max-width:720px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:420px){header.band .wrap{grid-template-columns:1fr}.steps{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+/* Vorschau (Pruefstand) */
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.pv{position:fixed;inset:0;z-index:30;background:var(--bg);display:flex;flex-direction:column}
+.pv[hidden]{display:none}
+.pv-bar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:10px max(16px,2vw);background:var(--surface);border-bottom:1px solid var(--line)}
+.pv-bar h3{margin:0;font-family:var(--f-display);font-size:18px}
+.pv-bar .meta{display:block}
+.pv iframe{flex:1;width:100%;border:0;background:#fff}
 </style>
 </head>
 <body>
@@ -124,6 +132,7 @@ footer .wrap{padding-block:18px 28px;display:flex;flex-wrap:wrap;gap:8px 24px;ju
   <div class="notes">
     <div class="note"><h4>Einstellungen bleiben erhalten</h4>Beim Installieren fragt der Flasher, ob das Modul gelöscht werden soll. „Nein“ behält Einstellungen und Sounds. „Ja“ setzt alles auf Werkseinstellung.</div>
     <div class="note"><h4>Sounds hochladen</h4>Sounds gehören nicht zur Firmware. Nach dem Flashen per WLAN auf die Weboberfläche des Moduls und dort hochladen.</div>
+    <div class="note"><h4>Vorschau ohne Modul</h4>„Vorschau“ zeigt Weboberfläche und Lua-Menü der angebotenen Version als Simulation. Nichts davon geht an ein Modul.</div>
     <div class="note"><h4>Nur Chrome und Edge</h4>Firefox und Safari können nicht per USB auf Mikrocontroller zugreifen. Am Handy geht es nicht.</div>
   </div>
   <div class="harbour" role="img" aria-label="Feuerlöschboot, Motorboot, Hubschrauber und Flugzeug im Hafen bei Sonnenuntergang"><div><b>Für Schiff, Auto, Flug und Funktionsmodell</b><span>Ein CRSF-Bus, viele Module: Sound, Schalten, Telemetrie, Router.</span></div></div>
@@ -134,6 +143,11 @@ footer .wrap{padding-block:18px 28px;display:flex;flex-wrap:wrap;gap:8px 24px;ju
   <span>Hardware der Basis-Module: Der RC-Modellbauer · Flash-Technik: <a href="https://esphome.github.io/esp-web-tools/">ESP Web Tools</a></span>
 </div></footer>
 
+<div class="pv" id="pv" hidden role="dialog" aria-modal="true" aria-labelledby="pv-t">
+  <div class="pv-bar"><div><h3 id="pv-t">Vorschau</h3><span class="meta">Simulation von Weboberfläche und Lua-Menü. Kein Modul nötig, nichts wird gespeichert.</span></div>
+    <div class="btns"><a class="btn ghost" id="pv-tab" href="#" target="_blank" rel="noopener">In neuem Tab</a><button class="btn" data-pvclose>Schließen</button></div></div>
+  <iframe id="pv-f" title="Vorschau"></iframe>
+</div>
 <div class="overlay" id="ov" hidden>
   <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dlg-t">
     <h3 id="dlg-t">RP2350 flashen</h3>
@@ -153,6 +167,10 @@ function boardOf(m){ const ok=m.boards.filter(b=>b.manifest||b.uf2); const want=
   return m.boards.find(b=>b.chip===want) || ok[0] || m.boards[0]; }
 function button(m,b){
   if(!m.version) return '<span class="tag">Noch keine Version freigegeben</span>';
+  const pv=m.preview?`<button class="btn ghost" data-pv="${esc(m.id)}">Vorschau</button>`:'';
+  return `<div class="btns">${pv}${inst(m,b)}</div>`;
+}
+function inst(m,b){
   if(m.uf2) return b.uf2 ? `<button class="btn ghost" data-uf2="${m.id}">Anleitung &amp; Download</button>` : '<span class="tag">Für dieses Board nicht freigegeben</span>';
   if(!b.manifest) return '<span class="tag">Für dieses Board nicht freigegeben</span>';
   return `<esp-web-install-button manifest="${esc(b.manifest)}">
@@ -176,10 +194,17 @@ function render(){
 document.addEventListener('click',e=>{
   const f=e.target.closest('[data-f]'); if(f){filter=f.dataset.f;document.querySelectorAll('[data-f]').forEach(x=>x.setAttribute('aria-pressed',x===f));render();return}
   const v=e.target.closest('.variant'); if(v){sel[v.dataset.m]=v.dataset.v;render();return}
+  const p=e.target.closest('[data-pv]'); if(p){openPv(MODS.find(m=>m.id===p.dataset.pv));return}
+  if(e.target.closest('[data-pvclose]')){closePv();return}
   const u=e.target.closest('[data-uf2]'); if(u){openUf2(MODS.find(m=>m.id===u.dataset.uf2));return}
   if(e.target.id==='ov'||e.target.closest('[data-close]')) $('ov').hidden=true;
 });
-document.addEventListener('keydown',e=>{if(e.key==='Escape')$('ov').hidden=true});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('ov').hidden=true;closePv()}});
+function openPv(m){
+  $('pv-t').textContent='Vorschau: '+m.name+' '+m.version;
+  $('pv-f').src=m.preview; $('pv-tab').href=m.preview; $('pv').hidden=false; document.body.style.overflow='hidden';
+}
+function closePv(){ if($('pv').hidden) return; $('pv').hidden=true; $('pv-f').src='about:blank'; document.body.style.overflow=''; }
 function openUf2(m){
   const b=boardOf(m);
   $('dlg-t').textContent=m.name+' '+m.version;

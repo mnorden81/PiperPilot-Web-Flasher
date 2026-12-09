@@ -5,6 +5,8 @@ Holt fuer jedes Modul aus flasher.json das neueste veroeffentlichte Release
 (GitHub-API "releases/latest", also keine Entwuerfe und keine Vorabversionen),
 laedt die angehaengten Firmware-Teile und schreibt je Modul und Board ein
 Manifest fuer ESP Web Tools sowie firmware/modules.json fuer die Seite.
+Dazu kommt je Modul der Pruefstand (pruefstand/pruefstand.html) genau aus
+dem Stand dieses Releases als vorschau/<id>.html (Knopf "Vorschau").
 
 Aufruf:  python3 tools/update.py [ausgabeordner]
 Umgebung: GITHUB_TOKEN (optional, sonst gilt das Limit von 60 Abfragen/Stunde)
@@ -64,6 +66,13 @@ def main():
             entry["version"] = rel["tag_name"]
             entry["date"] = rel.get("published_at", "")[:10]
             entry["release_url"] = rel["html_url"]
+            src = f"https://raw.githubusercontent.com/{mod['repo']}/{rel['tag_name']}/pruefstand/pruefstand.html"
+            try:
+                os.makedirs(os.path.join(OUT, "vorschau"), exist_ok=True)
+                download(src, os.path.join(OUT, "vorschau", mod["id"] + ".html"))
+                entry["preview"] = f"vorschau/{mod['id']}.html"
+            except urllib.error.HTTPError as e:
+                print(f"{mod['id']}: keine Vorschau ({e.code})")
         for b in mod["boards"]:
             chip = b["chip"]
             board = {"chip": chip, "label": b["label"]}
@@ -92,7 +101,8 @@ def main():
                     board["manifest"] = f"firmware/{mod['id']}/{chip}/manifest.json"
             entry["boards"].append(board)
         ok = sum(1 for b in entry["boards"] if "manifest" in b or "uf2" in b)
-        print(f"{mod['id']}: {entry.get('version', '-')} ({ok}/{len(entry['boards'])} Boards)")
+        pv = ", Vorschau" if "preview" in entry else ""
+        print(f"{mod['id']}: {entry.get('version', '-')} ({ok}/{len(entry['boards'])} Boards{pv})")
         result.append(entry)
 
     os.makedirs(os.path.join(OUT, "firmware"), exist_ok=True)
