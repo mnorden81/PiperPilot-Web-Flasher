@@ -24,7 +24,11 @@ Der Flasher bietet je Modul **das neueste veröffentlichte Release** an. Die Rel
 
 Ist die Version schon freigegeben, passiert nichts. Eine Freigabe wird nie überschrieben.
 
-**Ausnahme RC-Multiswitch-Sound:** Dort gibt es keine automatische Freigabe. Eine Version erscheint erst, wenn du sie von Hand freigibst: im Modul-Repo **Releases → Draft a new release**, Tag z. B. `v1.14` eintippen, **Publish release**. Die Action hängt die Dateien dann an. Von Hand freigeben geht auch bei allen anderen Modulen.
+Von Hand freigeben geht auch: im Modul-Repo **Releases → Draft a new release**, Tag z. B. `v1.14` eintippen, **Publish release**. Die Action hängt die Dateien dann an.
+
+## Vorschau (Weboberfläche und Lua-Menü)
+
+Jedes Modul hat neben „Installieren“ den Knopf **Vorschau**. Er zeigt den Prüfstand des Modul-Repos (`pruefstand/pruefstand.html`) genau aus dem Stand des angebotenen Releases: links die Weboberfläche, rechts das Lua-Menü am Sender, alles nur simuliert. Der Flasher kopiert die Datei bei jedem Lauf nach `vorschau/<modul>.html`; hat ein Release keinen Prüfstand, fehlt nur der Knopf.
 
 ## Einmalig einrichten
 
@@ -34,7 +38,7 @@ Ist die Version schon freigegeben, passiert nichts. Eine Freigabe wird nie über
 
 - `index.html`: die Seite, Flashen über [ESP Web Tools](https://github.com/esphome/esp-web-tools).
 - `flasher.json`: Liste der Module und Boards.
-- `tools/update.py`: holt die Releases über die GitHub-API und schreibt je Board ein Manifest. Die Firmware wird als Einzelteile geflasht (Bootloader, Partitionen, boot_app0, App), nicht als Komplett-Image. So bleiben Einstellungen und Sounds erhalten, solange man beim Installieren „nicht löschen“ wählt.
+- `tools/update.py`: holt die Releases über die GitHub-API und schreibt je Board ein Manifest und kopiert je Modul den Prüfstand für die Vorschau. Die Firmware wird als Einzelteile geflasht (Bootloader, Partitionen, boot_app0, App), nicht als Komplett-Image. So bleiben Einstellungen und Sounds erhalten, solange man beim Installieren „nicht löschen“ wählt.
 - `.github/workflows/pages.yml`: baut und veröffentlicht die Seite (wöchentlich, bei Änderungen und auf Knopfdruck).
 
 Die Release-Dateien der Modul-Repos heißen `<chip>-bootloader.bin`, `<chip>-partitions.bin`, `<chip>-boot_app0.bin`, `<chip>-app.bin` (`chip` = `esp32`, `esp32c3`, `esp32s3`) bzw. `rp2350.uf2`.
