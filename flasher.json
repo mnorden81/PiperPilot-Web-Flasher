@@ -18,7 +18,7 @@
       "name": "RC-Multiswitch-Sound",
       "cat": "sound",
       "repo": "mnorden81/RC-Multiswitch-Sound-ESP32-S3",
-      "desc": "Schaltmodul und Soundmodul auf einer Platine. Motor plus 24 Sounds von SD-Karte.",
+      "desc": "Schaltmodul und Soundmodul auf einer Platine. Motor plus 24 Sounds von SD-Karte. Auch für das Soundmodul RC-Sound-SD (S3-Zero mit SD-Karte, die Platine wird automatisch erkannt).",
       "boards": [ { "chip": "esp32s3", "label": "ESP32-S3" } ]
     },
     {
