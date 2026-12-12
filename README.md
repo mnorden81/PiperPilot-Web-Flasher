@@ -7,7 +7,7 @@ Firmware für die RC-Module direkt aus dem Browser aufspielen (Chrome oder Edge 
 | Modul | Repo | Boards |
 |---|---|---|
 | RC-Multiswitch | [RC-Multiswitch-ESP32-S3](https://github.com/mnorden81/RC-Multiswitch-ESP32-S3) | ESP32-S3, ESP32-C3, ESP32 (Basis/TXRX) |
-| RC-Multiswitch-Sound | [RC-Multiswitch-Sound-ESP32-S3](https://github.com/mnorden81/RC-Multiswitch-Sound-ESP32-S3) | ESP32-S3 |
+| RC-Multiswitch-Sound | [RC-Multiswitch-Sound-ESP32-S3](https://github.com/mnorden81/RC-Multiswitch-Sound-ESP32-S3) | ESP32-S3 (auch für [RC-Sound-SD](https://github.com/mnorden81/RC-Sound-SD-ESP32-S3), die Platine wird erkannt) |
 | Sound Mini | [ESP32-Sound-Mini-S3](https://github.com/mnorden81/ESP32-Sound-Mini-S3) | ESP32-S3-Zero, ESP32-C3 Pro Mini |
 | Sound-Basis | [ESP32-Sound-Basis_Ziege-One](https://github.com/mnorden81/ESP32-Sound-Basis_Ziege-One) | ESP32 |
 | CRSF-Router S3 | [RC-CRSF-Router-ESP32-S3](https://github.com/mnorden81/RC-CRSF-Router-ESP32-S3) | ESP32-S3-Zero |
