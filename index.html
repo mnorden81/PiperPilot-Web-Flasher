@@ -99,6 +99,11 @@ footer .wrap{padding-block:18px 28px;display:flex;flex-wrap:wrap;gap:8px 24px;ju
 .pv-bar h3{margin:0;font-family:var(--f-display);font-size:18px}
 .pv-bar .meta{display:block}
 .pv iframe{flex:1;width:100%;border:0;background:#fff}
+/* Werkzeuge */
+.tools{margin-top:36px}
+.tools .toolbar{margin-bottom:6px}
+.tools > p{margin:0 0 16px;color:var(--muted);font-size:14px}
+.tools .card .btns{margin-top:auto}
 </style>
 </head>
 <body>
@@ -128,6 +133,31 @@ footer .wrap{padding-block:18px 28px;display:flex;flex-wrap:wrap;gap:8px 24px;ju
   </div>
   <p class="unsupported" id="unsupported" hidden>Dieser Browser kann nicht per USB flashen. Bitte Chrome oder Edge am PC verwenden.</p>
   <div class="grid" id="grid"><p class="meta">Lade Firmware-Liste…</p></div>
+
+  <section class="tools" aria-labelledby="tools-h">
+    <div class="toolbar"><h2 id="tools-h">Werkzeuge</h2></div>
+    <p>Hilfen rund um die Module. Sie laufen im Browser, es wird nichts hochgeladen.</p>
+    <div class="grid">
+      <article class="card">
+        <span class="cat">Sound</span>
+        <h3>Sound-Aufbereitung</h3>
+        <p>Prüft Sounddateien und wandelt sie so um, dass sie auf dem Modul sauber klingen (Format, Lautstärke, Motor-Schleife). Kann auch eine ganze SD-Karte prüfen und korrigieren.</p>
+        <div class="btns">
+          <a class="btn" href="https://raw.githack.com/mnorden81/ESP32-Sound-Mini-S3/main/werkzeuge/sound-aufbereitung.html#mini" target="_blank" rel="noopener">Für Sound Mini (MAX98357A)</a>
+          <a class="btn ghost" href="https://raw.githack.com/mnorden81/RC-Multiswitch-Sound-ESP32-S3/main/werkzeuge/sound-aufbereitung.html#pcm" target="_blank" rel="noopener">Für PCM5102A (Sound-Basis, Multiswitch-Sound, Sound-SD)</a>
+        </div>
+      </article>
+      <article class="card">
+        <span class="cat">Sender · EdgeTX</span>
+        <h3>Widget-Editor lvglMultiSwNG</h3>
+        <p>Schalter-Widget am PC bearbeiten: Sender per USB als Laufwerk anschließen, Modell wählen, Tasten und Kanäle einstellen. Der Konverter übernimmt alte lvglMultiSw-Einstellungen ins NG-Widget.</p>
+        <div class="btns">
+          <a class="btn" href="https://mnorden81.github.io/lvglmultisw-to-ng/editor.html" target="_blank" rel="noopener">Widget-Editor öffnen</a>
+          <a class="btn ghost" href="https://mnorden81.github.io/lvglmultisw-to-ng/" target="_blank" rel="noopener">Konverter alt → NG</a>
+        </div>
+      </article>
+    </div>
+  </section>
 
   <div class="notes">
     <div class="note"><h4>Einstellungen bleiben erhalten</h4>Beim Installieren fragt der Flasher, ob das Modul gelöscht werden soll. „Nein“ behält Einstellungen und Sounds. „Ja“ setzt alles auf Werkseinstellung.</div>
