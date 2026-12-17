@@ -37,6 +37,7 @@ Jedes Modul hat neben „Installieren“ den Knopf **Vorschau**. Er zeigt den Pr
 ## Technik
 
 - `index.html`: die Seite, Flashen über [ESP Web Tools](https://github.com/esphome/esp-web-tools).
+- Abschnitt „Werkzeuge“ in `index.html`: Links zur Sound-Aufbereitung (githack, `#mini` / `#pcm`) und zum Widget-Editor/Konverter (lvglmultisw-to-ng).
 - `flasher.json`: Liste der Module und Boards.
 - `tools/update.py`: holt die Releases über die GitHub-API und schreibt je Board ein Manifest und kopiert je Modul den Prüfstand für die Vorschau. Die Firmware wird als Einzelteile geflasht (Bootloader, Partitionen, boot_app0, App), nicht als Komplett-Image. So bleiben Einstellungen und Sounds erhalten, solange man beim Installieren „nicht löschen“ wählt.
 - `.github/workflows/pages.yml`: baut und veröffentlicht die Seite (wöchentlich, bei Änderungen und auf Knopfdruck).
