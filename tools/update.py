@@ -5,7 +5,8 @@ Holt fuer jedes Modul aus flasher.json das neueste veroeffentlichte Release
 (GitHub-API "releases/latest", also keine Entwuerfe und keine Vorabversionen),
 laedt die angehaengten Firmware-Teile und schreibt je Modul und Board ein
 Manifest fuer ESP Web Tools sowie firmware/modules.json fuer die Seite.
-Dazu kommt je Modul der Pruefstand (pruefstand/pruefstand.html) genau aus
+Die App-Datei (<chip>-app.bin) steht zusaetzlich als Download fuer das
+Update per WLAN bereit (Feld "bin"). Dazu kommt je Modul der Pruefstand (pruefstand/pruefstand.html) genau aus
 dem Stand dieses Releases als vorschau/<id>.html (Knopf "Vorschau").
 
 Aufruf:  python3 tools/update.py [ausgabeordner]
@@ -99,6 +100,8 @@ def main():
                     }
                     json.dump(manifest, open(os.path.join(d, "manifest.json"), "w"), indent=2)
                     board["manifest"] = f"firmware/{mod['id']}/{chip}/manifest.json"
+                    # Knopf ".bin herunterladen": die App-Datei fuer das Update per WLAN
+                    board["bin"] = f"firmware/{mod['id']}/{chip}/{chip}-app.bin"
             entry["boards"].append(board)
         ok = sum(1 for b in entry["boards"] if "manifest" in b or "uf2" in b)
         pv = ", Vorschau" if "preview" in entry else ""

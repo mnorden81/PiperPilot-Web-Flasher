@@ -30,6 +30,10 @@ Von Hand freigeben geht auch: im Modul-Repo **Releases → Draft a new release**
 
 Jedes Modul hat neben „Installieren“ den Knopf **Vorschau**. Er zeigt den Prüfstand des Modul-Repos (`pruefstand/pruefstand.html`) genau aus dem Stand des angebotenen Releases: links die Weboberfläche, rechts das Lua-Menü am Sender, alles nur simuliert. Der Flasher kopiert die Datei bei jedem Lauf nach `vorschau/<modul>.html`; hat ein Release keinen Prüfstand, fehlt nur der Knopf.
 
+## .bin herunterladen (Update per WLAN)
+
+Jedes ESP32-Modul hat den Knopf **.bin herunterladen**. Er lädt die App-Datei (`<chip>-app.bin`) des gewählten Boards aus dem angebotenen Release, gespeichert als `<modul>-<chip>-<version>.bin`. Diese Datei lädt man auf der Weboberfläche des Moduls unter „Firmware-Update (OTA)“ hoch, ganz ohne USB-Kabel. Der RP2350-Router hat statt dessen „Anleitung & Download“ mit der `.uf2`-Datei.
+
 ## Einmalig einrichten
 
 **Settings → Pages → Build and deployment → Source: „GitHub Actions“** wählen. Danach veröffentlicht die Action die Seite selbst.

@@ -171,6 +171,7 @@ footer .wrap{padding-block:18px 28px;display:flex;flex-wrap:wrap;gap:8px 24px;ju
 
   <div class="notes">
     <div class="note"><h4>Einstellungen bleiben erhalten</h4>Beim Installieren fragt der Flasher, ob das Modul gelöscht werden soll. „Nein“ behält Einstellungen und Sounds. „Ja“ setzt alles auf Werkseinstellung.</div>
+    <div class="note"><h4>Update per WLAN</h4>„.bin herunterladen“ lädt die Firmware des gewählten Boards. Diese Datei auf der Weboberfläche des Moduls unter Firmware-Update hochladen. Ein USB-Kabel ist dafür nicht nötig.</div>
     <div class="note"><h4>Sounds hochladen</h4>Sounds gehören nicht zur Firmware. Nach dem Flashen per WLAN auf die Weboberfläche des Moduls und dort hochladen.</div>
     <div class="note"><h4>Vorschau ohne Modul</h4>„Vorschau“ zeigt Weboberfläche und Lua-Menü der angebotenen Version als Simulation. Nichts davon geht an ein Modul.</div>
     <div class="note"><h4>Nur Chrome und Edge</h4>Firefox und Safari können nicht per USB auf Mikrocontroller zugreifen. Am Handy geht es nicht.</div>
@@ -208,7 +209,8 @@ function boardOf(m){ const ok=m.boards.filter(b=>b.manifest||b.uf2); const want=
 function button(m,b){
   if(!m.version) return '<span class="tag">Noch keine Version freigegeben</span>';
   const pv=m.preview?`<button class="btn ghost" data-pv="${esc(m.id)}">Vorschau</button>`:'';
-  return `<div class="btns">${pv}${inst(m,b)}</div>`;
+  const dl=(!m.uf2&&b.bin)?`<a class="btn ghost" href="${esc(b.bin)}" download="${esc(m.id)}-${esc(b.chip)}-${esc(m.version)}.bin" title="Firmware-Datei für das Update per WLAN über die Weboberfläche des Moduls">.bin herunterladen</a>`:'';
+  return `<div class="btns">${pv}${dl}${inst(m,b)}</div>`;
 }
 function inst(m,b){
   if(m.uf2) return b.uf2 ? `<button class="btn ghost" data-uf2="${m.id}">Anleitung &amp; Download</button>` : '<span class="tag">Für dieses Board nicht freigegeben</span>';
